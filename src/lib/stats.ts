@@ -1,4 +1,5 @@
 import type { Period, Session } from './types'
+import { STEPS, answered, hasReflection, type StepKey } from './reflection'
 
 const DAY = 24 * 60 * 60 * 1000
 
@@ -102,4 +103,17 @@ export function bars(sessions: Session[], period: Period, now = new Date()): Bar
     }).reduce((a, s) => a + s.duration_seconds, 0),
     isNow: m === now.getMonth(),
   }))
+}
+
+export type ProcessStep = { key: StepKey; label: string; done: number }
+
+// How often each reflection step was completed in a set of sessions.
+// Only sessions that have a reflection are counted; older sessions (and
+// "Log time only" ones) are reported separately as `noReflection`, not as skipped.
+export function processSummary(sessions: Session[]) {
+  const reflected = sessions.filter(hasReflection)
+  const steps: ProcessStep[] = STEPS.map((s) => ({
+    key: s.key, label: s.short, done: reflected.filter((x) => answered(x.reflection, s.key)).length,
+  }))
+  return { reflected: reflected.length, noReflection: sessions.length - reflected.length, steps }
 }

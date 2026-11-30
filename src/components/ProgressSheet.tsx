@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import { Sheet } from './Sheet'
 import { StarsSmall } from './Stars'
-import { SparkleIcon, TrashIcon } from './Icons'
-import { bars, formatDuration, inPeriod, streak, summarize } from '../lib/stats'
+import { CheckIcon, ShareIcon, SparkleIcon, TrashIcon } from './Icons'
+import { bars, formatDuration, inPeriod, processSummary, streak, summarize } from '../lib/stats'
+import { shareOrCopy, shareText } from '../lib/reflection'
 import type { AiReview, Period, Session } from '../lib/types'
 
 type Props = {
@@ -22,6 +23,14 @@ export function ProgressSheet({ open, onClose, sessions, reviews, onRemove, onOp
   const [period, setPeriod] = useState<Period>('week')
   const scoped = useMemo(() => inPeriod(sessions, period), [sessions, period])
   const sum = useMemo(() => summarize(scoped), [scoped])
+  const proc = useMemo(() => processSummary(scoped), [scoped])
+  const [copiedId, setCopiedId] = useState<string | null>(null)
+
+  async function shareSession(s: Session) {
+    const r = await shareOrCopy(shareText(s))
+    if (r === 'copied') { setCopiedId(s.id); setTimeout(() => setCopiedId((c) => (c === s.id ? null : c)), 2000) }
+    else if (r === 'failed') alert('Could not share on this device.')
+  }
   const chart = useMemo(() => bars(sessions, period), [sessions, period])
   const max = Math.max(1, ...chart.map((b) => b.seconds))
   const streakDays = useMemo(() => streak(sessions), [sessions])
@@ -76,6 +85,28 @@ export function ProgressSheet({ open, onClose, sessions, reviews, onRemove, onOp
         </div>
       )}
 
+      {scoped.length > 0 && (
+        <div className="card">
+          <div className="label gold">Process</div>
+          {proc.reflected === 0 ? (
+            <div className="muted">No guided reflections this {period} yet.</div>
+          ) : (
+            <div className="process">
+              {proc.steps.map((p) => (
+                <div className="process-row" key={p.key}>
+                  <span>{p.label}</span>
+                  <i><b style={{ width: `${(p.done / proc.reflected) * 100}%` }} /></i>
+                  <span className="muted">{p.done} of {proc.reflected}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          {proc.noReflection > 0 && (
+            <div className="muted">{proc.noReflection} session{proc.noReflection === 1 ? '' : 's'} with no reflection (older, or time only).</div>
+          )}
+        </div>
+      )}
+
       <div className="card ai">
         <div className="row">
           <div className="row" style={{ gap: 8, justifyContent: 'flex-start' }}>
@@ -106,6 +137,10 @@ export function ProgressSheet({ open, onClose, sessions, reviews, onRemove, onOp
                 <div className="lognote">{s.notes || d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</div>
               </div>
               <div className="lograting"><StarsSmall value={s.rating} /></div>
+              <button className="iconbtn" style={{ width: 36, color: copiedId === s.id ? 'var(--gold-light)' : 'var(--dim)' }}
+                aria-label={copiedId === s.id ? 'Copied' : 'Share session'} onClick={() => shareSession(s)}>
+                {copiedId === s.id ? <CheckIcon /> : <ShareIcon />}
+              </button>
               <button className="iconbtn" style={{ width: 36, color: 'var(--dim)' }} aria-label="Delete session"
                 onClick={() => { if (confirm('Delete this session?')) onRemove(s.id) }}><TrashIcon /></button>
             </div>

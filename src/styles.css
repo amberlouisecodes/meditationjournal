@@ -222,6 +222,11 @@ input, textarea { font: inherit; color: inherit; }
 .logmain { flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .logtitle { font-size: 13px; font-weight: 600; }
 .lognote { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.process { display: flex; flex-direction: column; gap: 8px; }
+.process-row { display: grid; grid-template-columns: 72px minmax(0, 1fr) 56px; align-items: center; gap: 10px; font-size: 13px; }
+.process-row > span:last-child { text-align: right; }
+.process-row i { display: block; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.10); overflow: hidden; }
+.process-row b { display: block; height: 100%; border-radius: 3px; background: var(--gold); }
 .lograting { display: flex; align-items: center; gap: 3px; flex-shrink: 0; font-size: 13px; font-weight: 600; color: var(--gold-light); }
 
 /* ---------- auth ---------- */
