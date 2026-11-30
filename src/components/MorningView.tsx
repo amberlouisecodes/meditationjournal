@@ -72,7 +72,7 @@ export function MorningView(p: Props) {
   return (
     <>
       <div className="morning-hero" ref={p.refFor('m-steps')}>
-        <img className="symbol" src="/symbol.png" alt="My abundance symbol: a glowing gold heart" />
+        <img className="symbol" src="/symbol.png" alt="My abundance symbol: a glowing gold heart with a wave through it" />
         <div className="label gold">{today}</div>
         <div className="morning-intention">{intention || 'Tap the pencil to write your morning intention.'}</div>
       </div>
