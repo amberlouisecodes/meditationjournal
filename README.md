@@ -9,6 +9,8 @@ sparkle button asks Claude for an honest read on how your practice is going.
 Two people can use it, each with their own email account. Sessions, script and reviews are
 private per account. The audio track stays on the phone.
 
+**Setting up your own copy?** Follow [HANDOFF.md](HANDOFF.md), a click-by-click guide with no coding.
+
 ## Stack
 
 - Vite + React + TypeScript, installable PWA (`vite-plugin-pwa`)
