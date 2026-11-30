@@ -37,6 +37,8 @@ You need a free account on each of the four. Sign up for them now in separate br
 
 You now have your own copy at `github.com/YOUR-NAME/meditationjournal`. You'll use it in step 6.
 
+Amber's copy is already made: **https://github.com/amberlouisecodes/meditationjournal**. Steps 3 and 4 below use files from it, because it has the guided reflection changes.
+
 ## Step 2. Create your Supabase project
 
 1. In Supabase, click **New project**.
@@ -47,7 +49,7 @@ You now have your own copy at `github.com/YOUR-NAME/meditationjournal`. You'll u
 ## Step 3. Create the database tables
 
 1. Open this file in a new tab and copy everything in it:
-   **https://github.com/jaygiraud-dev/meditationjournal/blob/HEAD/supabase/schema.sql**
+   **https://github.com/amberlouisecodes/meditationjournal/blob/HEAD/supabase/schema.sql**
    The copy button is the two-squares icon at the top right of the file.
 2. In Supabase, click **SQL Editor** in the left sidebar.
 3. Paste what you copied and click **Run**. It should say **Success**.
@@ -70,7 +72,7 @@ Then give that key to Supabase:
 Then add the review function:
 
 1. Open this file in a new tab and copy everything in it:
-   **https://github.com/jaygiraud-dev/meditationjournal/blob/HEAD/supabase/functions/ai-review/index.ts**
+   **https://github.com/amberlouisecodes/meditationjournal/blob/HEAD/supabase/functions/ai-review/index.ts**
 2. Back in **Edge Functions**, click **Deploy a new function** and choose **Via Editor**.
 3. Name the function exactly `ai-review`.
 4. Delete the sample code in the editor, paste what you copied, and click **Deploy**.
@@ -149,6 +151,7 @@ When the original app gets new features, your fork can pick them up:
 
 1. Go to your fork on GitHub.
 2. Click **Sync fork**, then **Update branch**.
+   This copy has its own changes (guided reflections, process card, share and export). If GitHub says there are conflicts, stop and ask Claude rather than discarding your changes.
 3. Netlify notices the change and redeploys by itself within a couple of minutes.
 
 Your saved sessions and writing are not affected by updates.

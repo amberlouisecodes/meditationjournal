@@ -12,6 +12,10 @@ create table if not exists public.sessions (
 );
 create index if not exists sessions_user_started on public.sessions (user_id, started_at desc);
 
+-- Guided reflection after each session: { noticed, old_self, new_self, elevated }.
+-- Additive only: older sessions keep reflection = null. Safe to run on an existing database.
+alter table public.sessions add column if not exists reflection jsonb;
+
 create table if not exists public.scripts (
   user_id uuid primary key references auth.users(id) on delete cascade,
   sections jsonb not null default '[]'::jsonb,

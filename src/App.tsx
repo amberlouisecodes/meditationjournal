@@ -14,6 +14,7 @@ import { AfterSessionSheet } from './components/AfterSessionSheet'
 import { ProgressSheet } from './components/ProgressSheet'
 import { ReviewSheet } from './components/ReviewSheet'
 import { AccountSheet } from './components/AccountSheet'
+import type { Reflection } from './lib/types'
 
 type Open = null | 'rehearse' | 'progress' | 'review' | 'account'
 
@@ -50,14 +51,15 @@ function Main({ userId, email }: { userId: string; email: string }) {
     try { await saveTrack(file) } catch { /* private mode: track lives for this visit only */ }
   }
 
-  async function saveSession(rating: number | null, notes: string) {
+  // The sheet stays open after saving (to show the reflection and Share);
+  // it closes through onDismiss.
+  async function saveSession(rating: number | null, notes: string, reflection: Reflection | null) {
     if (!finished) return
     await add({
       started_at: finished.startedAt.toISOString(),
       duration_seconds: finished.playedSeconds,
-      rating, notes, track_name: trackName ?? '',
+      rating, notes, reflection, track_name: trackName ?? '',
     })
-    setFinished(null)
   }
 
   // "Day N" on the completion sheet: streak including the session just finished.
@@ -108,7 +110,7 @@ function Main({ userId, email }: { userId: string; email: string }) {
         sessionCount={sessions.length}
       />
       <AccountSheet
-        open={open === 'account'} onClose={() => setOpen(null)} email={email} trackName={trackName}
+        open={open === 'account'} onClose={() => setOpen(null)} email={email} trackName={trackName} sessions={sessions}
         onClearTrack={() => { clearTrack(); setTrack(null) }}
       />
       <AfterSessionSheet finished={finished} dayNumber={dayNumber} onSave={saveSession} onDismiss={() => setFinished(null)} />

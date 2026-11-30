@@ -36,3 +36,6 @@ export const StarIcon = ({ size = 36, filled = true, color = '#d9a84e' }: P & { 
 export const TrashIcon = ({ size = 16 }: P) => (
   <svg {...base(size)}><path d="M4 7h16" /><path d="M10 11v6" /><path d="M14 11v6" /><path d="M6 7l1 13h10l1-13" /><path d="M9 7V4h6v3" /></svg>
 )
+export const ShareIcon = ({ size = 16 }: P) => (
+  <svg {...base(size)}><path d="M12 3v12" /><path d="M8 7l4-4 4 4" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
+)
