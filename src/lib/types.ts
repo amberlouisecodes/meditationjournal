@@ -29,4 +29,19 @@ export type AiReview = {
   created_at: string
 }
 
+export type Morning = {
+  day: string // YYYY-MM-DD, local date
+  done: number[] // indexes of ticked morning steps
+  goal: number | null // 0, 1 or 2
+  commitment: string
+}
+
+export type AbundanceEntry = {
+  id: string
+  user_id: string
+  note: string
+  created_at: string
+  pending?: boolean
+}
+
 export type Period = 'day' | 'week' | 'month' | 'year'

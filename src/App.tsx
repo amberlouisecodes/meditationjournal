@@ -8,8 +8,10 @@ import { clearTrack, loadTrack, saveTrack } from './lib/trackStore'
 import { inPeriod, streak, summarize } from './lib/stats'
 import { AuthScreen } from './components/AuthScreen'
 import { FocusScreen } from './components/FocusScreen'
-import { RehearsePeek, RehearseSheet } from './components/RehearseSheet'
-import { TABS, type Tab } from './lib/scriptDefaults'
+import { RehearsePeek, RehearseSheet, chipsFor } from './components/RehearseSheet'
+import type { Tab } from './lib/scriptDefaults'
+import { useMorning } from './hooks/useMorning'
+import { useAbundance } from './hooks/useAbundance'
 import { AfterSessionSheet } from './components/AfterSessionSheet'
 import { ProgressSheet } from './components/ProgressSheet'
 import { ReviewSheet } from './components/ReviewSheet'
@@ -29,12 +31,18 @@ function Main({ userId, email }: { userId: string; email: string }) {
   const { sessions, add, remove } = useSessions(userId)
   const script = useScript(userId)
   const reviews = useReviews(userId)
+  const morning = useMorning(userId)
+  const abundance = useAbundance(userId)
+  const abundanceThisMonth = useMemo(() => {
+    const start = new Date(); start.setDate(1); start.setHours(0, 0, 0, 0)
+    return abundance.entries.filter((e) => new Date(e.created_at) >= start).length
+  }, [abundance.entries])
 
   const [track, setTrack] = useState<File | null>(null)
   const [open, setOpen] = useState<Open>(null)
   const [editing, setEditing] = useState(false)
-  const [rehearseKey, setRehearseKey] = useState('intention')
-  const [rehearseTab, setRehearseTab] = useState<Tab>('rehearse')
+  const [rehearseKey, setRehearseKey] = useState(chipsFor('morning')[0].key)
+  const [rehearseTab, setRehearseTab] = useState<Tab>('morning')
   const [finished, setFinished] = useState<FinishedSession | null>(null)
 
   useEffect(() => { loadTrack().then(setTrack) }, [])
@@ -87,9 +95,9 @@ function Main({ userId, email }: { userId: string; email: string }) {
         onOpenAccount={() => setOpen('account')}
       />
       <RehearsePeek
-        sections={script.sections}
+        sections={script.sections} morning={morning.morning} abundanceCount={abundanceThisMonth}
         onExpand={(tab, key) => { setRehearseTab(tab); setRehearseKey(key); setEditing(false); setOpen('rehearse') }}
-        onEdit={(tab) => { setRehearseTab(tab); setRehearseKey(TABS[tab].blocks[0].key); setEditing(true); setOpen('rehearse') }}
+        onEdit={(tab) => { setRehearseTab(tab); setRehearseKey(chipsFor(tab)[0].key); setEditing(true); setOpen('rehearse') }}
         onOpenReview={() => setOpen('review')}
       />
 
@@ -98,6 +106,10 @@ function Main({ userId, email }: { userId: string; email: string }) {
         editing={editing} setEditing={setEditing} initialTab={rehearseTab} initialKey={rehearseKey}
         sections={script.sections} onUpdate={script.update} onFlush={script.flush} saving={script.saving}
         onOpenReview={() => setOpen('review')}
+        morningData={{
+          morning: morning.morning, onToggleStep: morning.toggleStep, onPickGoal: morning.pickGoal, onCommitment: morning.setCommitment,
+          entries: abundance.entries, onAddEntry: abundance.add, onRemoveEntry: abundance.remove,
+        }}
       />
       <ProgressSheet
         open={open === 'progress'} onClose={() => setOpen(null)}
@@ -110,7 +122,7 @@ function Main({ userId, email }: { userId: string; email: string }) {
         sessionCount={sessions.length}
       />
       <AccountSheet
-        open={open === 'account'} onClose={() => setOpen(null)} email={email} trackName={trackName} sessions={sessions}
+        open={open === 'account'} onClose={() => setOpen(null)} email={email} trackName={trackName} sessions={sessions} abundance={abundance.entries}
         onClearTrack={() => { clearTrack(); setTrack(null) }}
       />
       <AfterSessionSheet finished={finished} dayNumber={dayNumber} onSave={saveSession} onDismiss={() => setFinished(null)} />

@@ -58,7 +58,7 @@ export function ProgressSheet({ open, onClose, sessions, reviews, onRemove, onOp
         <div className="ring">
           <svg width="112" height="112" viewBox="0 0 112 112">
             <circle cx="56" cy="56" r={RING_R} fill="none" stroke="rgba(255,255,255,0.10)" strokeWidth="8" />
-            <circle cx="56" cy="56" r={RING_R} fill="none" stroke="#d9a84e" strokeWidth="8" strokeLinecap="round"
+            <circle cx="56" cy="56" r={RING_R} fill="none" stroke="#e0b25c" strokeWidth="8" strokeLinecap="round"
               strokeDasharray={RING_C} strokeDashoffset={RING_C * (1 - ringFrac)} transform="rotate(-90 56 56)" />
           </svg>
           <div className="ring-inner">
