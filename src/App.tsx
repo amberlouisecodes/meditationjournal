@@ -9,6 +9,7 @@ import { inPeriod, streak, summarize } from './lib/stats'
 import { AuthScreen } from './components/AuthScreen'
 import { FocusScreen } from './components/FocusScreen'
 import { RehearsePeek, RehearseSheet } from './components/RehearseSheet'
+import { TABS, type Tab } from './lib/scriptDefaults'
 import { AfterSessionSheet } from './components/AfterSessionSheet'
 import { ProgressSheet } from './components/ProgressSheet'
 import { ReviewSheet } from './components/ReviewSheet'
@@ -32,6 +33,7 @@ function Main({ userId, email }: { userId: string; email: string }) {
   const [open, setOpen] = useState<Open>(null)
   const [editing, setEditing] = useState(false)
   const [rehearseKey, setRehearseKey] = useState('intention')
+  const [rehearseTab, setRehearseTab] = useState<Tab>('rehearse')
   const [finished, setFinished] = useState<FinishedSession | null>(null)
 
   useEffect(() => { loadTrack().then(setTrack) }, [])
@@ -84,14 +86,14 @@ function Main({ userId, email }: { userId: string; email: string }) {
       />
       <RehearsePeek
         sections={script.sections}
-        onExpand={(key) => { setRehearseKey(key); setEditing(false); setOpen('rehearse') }}
-        onEdit={() => { setRehearseKey('intention'); setEditing(true); setOpen('rehearse') }}
+        onExpand={(tab, key) => { setRehearseTab(tab); setRehearseKey(key); setEditing(false); setOpen('rehearse') }}
+        onEdit={(tab) => { setRehearseTab(tab); setRehearseKey(TABS[tab].blocks[0].key); setEditing(true); setOpen('rehearse') }}
         onOpenReview={() => setOpen('review')}
       />
 
       <RehearseSheet
         open={open === 'rehearse'} onClose={() => setOpen(null)}
-        editing={editing} setEditing={setEditing} initialKey={rehearseKey}
+        editing={editing} setEditing={setEditing} initialTab={rehearseTab} initialKey={rehearseKey}
         sections={script.sections} onUpdate={script.update} onFlush={script.flush} saving={script.saving}
         onOpenReview={() => setOpen('review')}
       />

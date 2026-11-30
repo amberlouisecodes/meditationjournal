@@ -244,3 +244,11 @@ input, textarea { font: inherit; color: inherit; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .breathe { animation: breathe 6s ease-in-out infinite; transform-origin: center; }
 @keyframes breathe { 0%, 100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.06); opacity: 1; } }
+
+/* ---------- script tabs ---------- */
+.tabs { display: flex; gap: 18px; align-items: baseline; }
+.tab { font-family: var(--serif); font-weight: 600; line-height: 1.15; color: var(--dim); padding-bottom: 3px; border-bottom: 2px solid transparent; transition: color 0.2s ease, border-color 0.2s ease; }
+.tab.on { color: var(--text-bright); border-bottom-color: var(--gold); }
+.numrow { display: flex; gap: 12px; align-items: flex-start; }
+.num { flex-shrink: 0; width: 26px; height: 26px; margin-top: 2px; border-radius: 13px; border: 1px solid rgba(217, 168, 78, 0.45); color: var(--gold-light); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.num.violet { border-color: rgba(141, 132, 230, 0.5); color: var(--violet-light); }
