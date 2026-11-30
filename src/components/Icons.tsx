@@ -28,7 +28,7 @@ export const StopIcon = ({ size = 16 }: P) => (
 export const CloseIcon = ({ size = 18 }: P) => (
   <svg {...base(size)}><path d="M6 6l12 12" /><path d="M18 6L6 18" /></svg>
 )
-export const StarIcon = ({ size = 36, filled = true, color = '#d9a84e' }: P & { filled?: boolean }) => (
+export const StarIcon = ({ size = 36, filled = true, color = '#e0b25c' }: P & { filled?: boolean }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill={filled ? color : 'none'} stroke={filled ? 'none' : '#5a5870'} strokeWidth={1.5}>
     <path d="M12 2.5l2.9 6.2 6.8.8-5 4.7 1.3 6.8L12 17.7 5.9 21l1.3-6.8-5-4.7 6.8-.8z" />
   </svg>

@@ -41,3 +41,40 @@ create policy "own script" on public.scripts
   for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "own reviews" on public.ai_reviews
   for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- ---------- Morning ritual and abundance log (added later; additive only) ----------
+-- Safe to run on an existing database: nothing here drops or changes existing data.
+
+-- One row per person per day: which morning steps are ticked, the goal picked, the commitment.
+create table if not exists public.mornings (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  day date not null,
+  done jsonb not null default '[]'::jsonb,
+  goal smallint,
+  commitment text not null default '',
+  updated_at timestamptz not null default now(),
+  primary key (user_id, day)
+);
+
+-- Everything good that came in: introductions, opportunities, free things.
+create table if not exists public.abundance_log (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  note text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists abundance_log_user_created on public.abundance_log (user_id, created_at desc);
+
+alter table public.mornings enable row level security;
+alter table public.abundance_log enable row level security;
+
+do $$ begin
+  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'mornings' and policyname = 'own mornings') then
+    create policy "own mornings" on public.mornings
+      for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  end if;
+  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'abundance_log' and policyname = 'own abundance') then
+    create policy "own abundance" on public.abundance_log
+      for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  end if;
+end $$;

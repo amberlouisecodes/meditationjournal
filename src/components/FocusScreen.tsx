@@ -46,15 +46,21 @@ export function FocusScreen(p: Props) {
         <div className="dial">
           <svg viewBox="0 0 260 260">
             <circle cx="130" cy="130" r={R} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="2" />
-            <circle className="dial-ring" cx="130" cy="130" r={R} fill="none" stroke="#d9a84e" strokeWidth="3" strokeLinecap="round"
+            <circle className="dial-ring" cx="130" cy="130" r={R} fill="none" stroke="#e0b25c" strokeWidth="3" strokeLinecap="round"
               strokeDasharray={CIRC} strokeDashoffset={CIRC * (1 - progress)} transform="rotate(-90 130 130)" />
             <circle className={playing ? 'breathe' : ''} cx="130" cy="130" r="98" fill="rgba(217,168,78,0.06)" stroke="rgba(217,168,78,0.25)" strokeWidth="1" />
           </svg>
           <div className="dial-inner">
-            <button className={`playbtn ${playing ? 'playing' : ''}`} onClick={p.onToggle} disabled={!p.trackName} aria-label={playing ? 'Pause' : 'Play'}>
-              {playing ? <PauseIcon /> : <PlayIcon />}
+            {/* Her abundance symbol sits in the middle of the dial; tapping it plays or pauses. */}
+            <button className={`dial-symbol ${playing ? 'playing' : ''}`} onClick={p.onToggle} disabled={!p.trackName} aria-label={playing ? 'Pause' : 'Play'}>
+              <img src="/symbol.png" alt="" />
             </button>
-            <div className="dial-time">{inSession ? formatClock(remaining) : formatClock(p.duration)}</div>
+            <div className="dial-controls">
+              <button className="minibtn" onClick={p.onToggle} disabled={!p.trackName} aria-label={playing ? 'Pause' : 'Play'}>
+                {playing ? <PauseIcon size={16} /> : <PlayIcon size={16} />}
+              </button>
+              <div className="dial-time">{inSession ? formatClock(remaining) : formatClock(p.duration)}</div>
+            </div>
             {inSession && <div className="dial-sub">{playing ? 'remaining' : 'paused'}</div>}
           </div>
         </div>

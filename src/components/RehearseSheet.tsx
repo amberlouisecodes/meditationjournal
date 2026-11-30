@@ -2,8 +2,25 @@ import { useEffect, useRef, useState, type TouchEvent } from 'react'
 import { Sheet } from './Sheet'
 import { CheckIcon, PencilIcon, SparkleIcon } from './Icons'
 import { AutoTextarea } from './AutoTextarea'
-import { TABS, TAB_ORDER, blockText, type Block, type Tab } from '../lib/scriptDefaults'
-import type { ScriptSection } from '../lib/types'
+import { MorningView, MORNING_CHIPS } from './MorningView'
+import { TABS, TAB_ORDER, blockText, ritualSteps, type Block, type Tab } from '../lib/scriptDefaults'
+import type { AbundanceEntry, Morning, ScriptSection } from '../lib/types'
+
+// The chips (and jump targets) along the top of each tab.
+export function chipsFor(tab: Tab): { key: string; chip: string; violet?: boolean }[] {
+  if (tab === 'morning') return MORNING_CHIPS
+  return TABS[tab].blocks.map((b) => ({ key: b.key, chip: b.chip, violet: b.tone === 'violet' }))
+}
+
+export type MorningData = {
+  morning: Morning
+  onToggleStep: (i: number) => void
+  onPickGoal: (g: number) => void
+  onCommitment: (c: string) => void
+  entries: AbundanceEntry[]
+  onAddEntry: (note: string) => void
+  onRemoveEntry: (id: string) => void
+}
 
 function TabTitles({ tab, onTab, size }: { tab: Tab; onTab: (t: Tab) => void; size: number }) {
   return (
@@ -21,8 +38,8 @@ function TabTitles({ tab, onTab, size }: { tab: Tab; onTab: (t: Tab) => void; si
 function BlockChips({ tab, active, onPick }: { tab: Tab; active: string; onPick: (key: string) => void }) {
   return (
     <div className="chips">
-      {TABS[tab].blocks.map((b) => (
-        <button key={b.key} className={`chip ${b.tone === 'violet' ? 'violet' : ''} ${b.key === active ? 'on' : ''}`} onClick={() => onPick(b.key)}>
+      {chipsFor(tab).map((b) => (
+        <button key={b.key} className={`chip ${b.violet ? 'violet' : ''} ${b.key === active ? 'on' : ''}`} onClick={() => onPick(b.key)}>
           {b.chip}
         </button>
       ))}
@@ -40,15 +57,20 @@ function preview(block: Block | undefined, sections: ScriptSection[]) {
 
 // The card at the bottom of the main screen. The two titles switch between
 // the rehearsal script and Creating Abundance; the chips preview one card.
-export function RehearsePeek({ sections, onExpand, onOpenReview, onEdit }: {
-  sections: ScriptSection[]; onExpand: (tab: Tab, key: string) => void; onOpenReview: () => void; onEdit: (tab: Tab) => void
+export function RehearsePeek({ sections, morning, abundanceCount, onExpand, onOpenReview, onEdit }: {
+  sections: ScriptSection[]; morning: Morning; abundanceCount: number
+  onExpand: (tab: Tab, key: string) => void; onOpenReview: () => void; onEdit: (tab: Tab) => void
 }) {
-  const [tab, setTab] = useState<Tab>('rehearse')
-  const [chip, setChip] = useState(TABS.rehearse.blocks[0].key)
+  const [tab, setTab] = useState<Tab>('morning')
+  const [chip, setChip] = useState(chipsFor('morning')[0].key)
+  const isMorning = tab === 'morning'
   const block = TABS[tab].blocks.find((b) => b.key === chip) ?? TABS[tab].blocks[0]
-  const shown = preview(block, sections)
-  const fallback = TABS[tab].blocks.map((b) => preview(b, sections)).find(Boolean)
-  const expand = () => onExpand(tab, block.key)
+  const shown = isMorning ? null : preview(block, sections)
+  const fallback = isMorning ? null : TABS[tab].blocks.map((b) => preview(b, sections)).find(Boolean)
+  const expand = () => onExpand(tab, isMorning ? chip : block.key)
+  const intention = sections.find((s) => s.key === 'morning')?.body.trim() ?? ''
+  const steps = ritualSteps(sections.find((s) => s.key === 'ritual')?.body ?? '')
+  const doneCount = steps.filter((_, i) => morning.done.includes(i)).length
 
   const touch = useRef<{ x: number; y: number } | null>(null)
   function onTouchStart(e: TouchEvent) { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY } }
@@ -64,7 +86,7 @@ export function RehearsePeek({ sections, onExpand, onOpenReview, onEdit }: {
       <div className="handle" onClick={expand} />
       <div className="peek-head" onClick={expand}>
         <div>
-          <TabTitles tab={tab} size={22} onTab={(t) => { setTab(t); setChip(TABS[t].blocks[0].key) }} />
+          <TabTitles tab={tab} size={19} onTab={(t) => { setTab(t); setChip(chipsFor(t)[0].key) }} />
           <div className="peek-sub">Pull up to read it all</div>
         </div>
         <div style={{ display: 'flex', gap: 8 }} onClick={(e) => e.stopPropagation()}>
@@ -72,10 +94,23 @@ export function RehearsePeek({ sections, onExpand, onOpenReview, onEdit }: {
           <button className="iconbtn gold" onClick={onOpenReview} aria-label="AI review"><SparkleIcon /></button>
         </div>
       </div>
-      <BlockChips tab={tab} active={block.key} onPick={setChip} />
-      <div className={`quote ${shown ? '' : 'muted'}`} onClick={expand}>
-        {shown ?? (fallback ? fallback : 'Tap the pencil to start writing.')}
-      </div>
+      {isMorning ? (
+        <div className="peek-morning" onClick={expand}>
+          <div className="quote">{intention ? `“${intention}”` : 'Tap the pencil to write your morning intention.'}</div>
+          <div className="peek-progress">
+            <span className={doneCount === steps.length && steps.length ? 'gold' : ''}>{doneCount} of {steps.length} morning steps</span>
+            <span>·</span>
+            <span>{abundanceCount} abundance this month</span>
+          </div>
+        </div>
+      ) : (
+        <>
+          <BlockChips tab={tab} active={block.key} onPick={setChip} />
+          <div className={`quote ${shown ? '' : 'muted'}`} onClick={expand}>
+            {shown ?? (fallback ? fallback : 'Tap the pencil to start writing.')}
+          </div>
+        </>
+      )}
     </div>
   )
 }
@@ -92,15 +127,18 @@ type SheetProps = {
   onFlush: () => void
   saving: boolean
   onOpenReview: () => void
+  morningData: MorningData
 }
 
-export function RehearseSheet({ open, onClose, editing, setEditing, initialTab, initialKey, sections, onUpdate, onFlush, saving, onOpenReview }: SheetProps) {
+export function RehearseSheet({ open, onClose, editing, setEditing, initialTab, initialKey, sections, onUpdate, onFlush, saving, onOpenReview, morningData }: SheetProps) {
   const [tab, setTab] = useState<Tab>(initialTab)
   const [active, setActive] = useState(initialKey)
   const bodyRef = useRef<HTMLDivElement>(null)
   const blockRefs = useRef<Record<string, HTMLDivElement | null>>({})
   const scrollingTo = useRef<string | null>(null)
   const blocks = TABS[tab].blocks
+  const targets = chipsFor(tab)
+  const refFor = (key: string) => (el: HTMLDivElement | null) => { blockRefs.current[key] = el }
   const bodyOf = (key: string) => sections.find((s) => s.key === key)?.body ?? ''
 
   function jump(key: string, smooth = true) {
@@ -126,7 +164,7 @@ export function RehearseSheet({ open, onClose, editing, setEditing, initialTab, 
     if (t === tab) return
     onFlush()
     setTab(t)
-    setActive(TABS[t].blocks[0].key)
+    setActive(chipsFor(t)[0].key)
     bodyRef.current?.scrollTo({ top: 0 })
   }
 
@@ -135,8 +173,8 @@ export function RehearseSheet({ open, onClose, editing, setEditing, initialTab, 
     const body = bodyRef.current
     if (!body) return
     const line = body.scrollTop + 40
-    let best = blocks[0]?.key
-    for (const b of blocks) {
+    let best = targets[0]?.key
+    for (const b of targets) {
       const el = blockRefs.current[b.key]
       if (el && el.offsetTop <= line) best = b.key
     }
@@ -163,8 +201,12 @@ export function RehearseSheet({ open, onClose, editing, setEditing, initialTab, 
         <BlockChips tab={tab} active={active} onPick={(k) => jump(k)} />
       </>
     }>
-      {blocks.map((b) => (
-        <div key={b.key} className="stack" ref={(el) => { blockRefs.current[b.key] = el }}>
+      {tab === 'morning' && (
+        <MorningView sections={sections} editing={editing} onUpdate={onUpdate} refFor={refFor}
+          onEditAbundanceTab={() => switchTab('abundance')} {...morningData} />
+      )}
+      {tab !== 'morning' && blocks.map((b) => (
+        <div key={b.key} className="stack" ref={refFor(b.key)}>
           {b.divider && <div className="label" style={{ paddingTop: 6 }}>{b.divider}</div>}
           <div className={`card ${b.tone === 'plain' ? '' : b.tone}`}>
             <div className={`label ${b.tone === 'violet' ? 'violet' : 'gold'}`}>{b.title}</div>
