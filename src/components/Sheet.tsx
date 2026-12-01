@@ -8,12 +8,26 @@ type Props = {
   dismissable?: boolean
   bodyRef?: RefObject<HTMLDivElement>
   onBodyScroll?: () => void
+  // Render as a full page (a tab of the app) instead of a sliding sheet.
+  inline?: boolean
 }
 
 // Bottom sheet. Closes on a tap outside, a tap on the handle, or a downward
 // swipe: from the header anywhere, or from the content once it is scrolled to
 // the top (the same rule as iOS sheets).
-export function Sheet({ open, onClose, head, children, dismissable = true, bodyRef, onBodyScroll }: Props) {
+export function Sheet(props: Props) {
+  if (props.inline) {
+    return (
+      <div className="page">
+        <div className="page-head">{props.head}</div>
+        <div className="page-body" ref={props.bodyRef} onScroll={props.onBodyScroll}>{props.children}</div>
+      </div>
+    )
+  }
+  return <SlidingSheet {...props} />
+}
+
+function SlidingSheet({ open, onClose, head, children, dismissable = true, bodyRef, onBodyScroll }: Props) {
   const sheetRef = useRef<HTMLDivElement>(null)
   const scrimRef = useRef<HTMLDivElement>(null)
   const onCloseRef = useRef(onClose)

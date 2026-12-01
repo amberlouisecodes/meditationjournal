@@ -1,5 +1,5 @@
-import { useRef } from 'react'
-import { BarsIcon, FolderIcon, PauseIcon, PlayIcon, StopIcon } from './Icons'
+import { useRef, type ReactNode } from 'react'
+import { BookIcon, FolderIcon, PauseIcon, PlayIcon, PlusIcon, StopIcon } from './Icons'
 import { formatClock, formatDuration } from '../lib/stats'
 import type { PlayerStatus } from '../hooks/usePlayer'
 
@@ -8,6 +8,11 @@ type Props = {
   streakDays: number
   weekCount: number
   weekSeconds: number
+  todayCount: number
+  // The morning review prompt shown above the dial.
+  prompt: ReactNode
+  onOpenScript: () => void
+  onAddAbundance: () => void
   trackName: string | null
   status: PlayerStatus
   currentTime: number
@@ -15,7 +20,6 @@ type Props = {
   onToggle: () => void
   onEnd: () => void
   onPickFile: (file: File) => void
-  onOpenProgress: () => void
   onOpenAccount: () => void
 }
 
@@ -35,12 +39,13 @@ export function FocusScreen(p: Props) {
         <div className="topbar-left">
           <button className="avatar" onClick={p.onOpenAccount} aria-label="Account">{p.initial}</button>
           <div className="statline">
+            {p.todayCount > 0 ? `${p.todayCount} today · ` : ''}
             {p.streakDays > 0 ? `${p.streakDays}-day streak` : 'No streak yet'} · {p.weekCount} this week
             {p.weekSeconds > 0 ? ` · ${formatDuration(p.weekSeconds)}` : ''}
           </div>
         </div>
-        <button className="iconbtn" onClick={p.onOpenProgress} aria-label="Progress"><BarsIcon /></button>
       </div>
+      {!inSession && <div className="home-prompt">{p.prompt}</div>}
 
       <div className="stage">
         <div className="dial">
@@ -76,6 +81,12 @@ export function FocusScreen(p: Props) {
               </button>
             )}
           </div>
+          {!inSession && (
+            <div className="home-actions">
+              <button className="pill" onClick={p.onOpenScript}><BookIcon /> Read my script</button>
+              <button className="pill gold" onClick={p.onAddAbundance}><PlusIcon /> Abundance</button>
+            </div>
+          )}
           <input ref={fileInput} type="file" accept="audio/*,.m4a,.mp3,.wav,.aac" hidden
             onChange={(e) => { const f = e.target.files?.[0]; if (f) p.onPickFile(f); e.target.value = '' }} />
         </div>

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { Sheet } from './Sheet'
 import { StarsSmall } from './Stars'
 import { CheckIcon, ShareIcon, SparkleIcon, TrashIcon } from './Icons'
@@ -13,13 +13,16 @@ type Props = {
   reviews: AiReview[]
   onRemove: (id: string) => void
   onOpenReview: () => void
+  // Journal tab: shown as a page, with extra cards (the abundance log) at the end.
+  asPage?: boolean
+  children?: ReactNode
 }
 
 const LABELS: Record<Period, string> = { day: 'Day', week: 'Week', month: 'Month', year: 'Year' }
 const RING_R = 48
 const RING_C = 2 * Math.PI * RING_R
 
-export function ProgressSheet({ open, onClose, sessions, reviews, onRemove, onOpenReview }: Props) {
+export function ProgressSheet({ open, onClose, sessions, reviews, onRemove, onOpenReview, asPage, children }: Props) {
   const [period, setPeriod] = useState<Period>('week')
   const scoped = useMemo(() => inPeriod(sessions, period), [sessions, period])
   const sum = useMemo(() => summarize(scoped), [scoped])
@@ -41,11 +44,11 @@ export function ProgressSheet({ open, onClose, sessions, reviews, onRemove, onOp
   const monthName = now.toLocaleDateString(undefined, { month: 'long' })
 
   return (
-    <Sheet open={open} onClose={onClose} head={
+    <Sheet open={open} onClose={onClose} inline={asPage} head={
       <div className="row">
         <div>
           <div className="label">{monthName}</div>
-          <div className="sheet-title">Progress</div>
+          <div className={asPage ? 'page-title' : 'sheet-title'}>{asPage ? 'Journal' : 'Progress'}</div>
         </div>
         <div className="segment">
           {(Object.keys(LABELS) as Period[]).map((p) => (
@@ -147,6 +150,7 @@ export function ProgressSheet({ open, onClose, sessions, reviews, onRemove, onOp
           )
         })}
       </div>
+      {children}
     </Sheet>
   )
 }
