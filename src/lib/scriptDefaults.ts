@@ -28,11 +28,10 @@ const three = (key: string, chip: string, title: string, itemTitle: string, plac
 
 // The morning steps, one per line. Text after " — " is the small hint under a step.
 export const DEFAULT_RITUAL = [
-  'Review my to-do list — Before I start any work.',
-  'Say my intention — Read it out loud, and feel it.',
-  'Pick my first goal and commit — One goal, one thing.',
-  'Read my choices and new behaviours — The ones that move me toward the goal.',
-  'Today’s purpose — Accomplish everything on my list, with trust and ease.',
+  'Reviewed my to-do list — Before I start any work.',
+  'Said my intention — Out loud, and felt it.',
+  'Picked my first goal — And the one thing I’ll do for it.',
+  'Read my choices — The new choices and behaviours that move me toward it.',
 ].join('\n')
 
 export function ritualSteps(text: string) {

@@ -1,16 +1,13 @@
-import { useState } from 'react'
 import { AutoTextarea } from './AutoTextarea'
-import { CheckIcon, CloseIcon } from './Icons'
+import { ArrowIcon, CheckIcon } from './Icons'
 import { ritualSteps } from '../lib/scriptDefaults'
-import type { AbundanceEntry, Morning, ScriptSection } from '../lib/types'
+import type { Morning, ScriptSection } from '../lib/types'
 
 // Jump targets for the chips at the top of the Morning tab.
 export const MORNING_CHIPS = [
   { key: 'm-steps', chip: 'Steps' },
   { key: 'm-goal', chip: 'Goal' },
   { key: 'm-choices', chip: 'Choices' },
-  { key: 'm-abundance', chip: 'Abundance' },
-  { key: 'm-purpose', chip: 'Purpose' },
 ]
 
 type Props = {
@@ -22,9 +19,8 @@ type Props = {
   onToggleStep: (i: number) => void
   onPickGoal: (g: number) => void
   onCommitment: (c: string) => void
-  entries: AbundanceEntry[]
-  onAddEntry: (note: string) => void
-  onRemoveEntry: (id: string) => void
+  // When given, a button at the end sends her on to meditate.
+  onDone?: () => void
   refFor: (key: string) => (el: HTMLDivElement | null) => void
 }
 
@@ -42,10 +38,6 @@ export function MorningView(p: Props) {
   const allDone = steps.length > 0 && doneCount === steps.length
   const today = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })
 
-  const [draft, setDraft] = useState('')
-  const monthStart = new Date(); monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0)
-  const thisMonth = p.entries.filter((e) => new Date(e.created_at) >= monthStart).length
-  function addEntry() { if (draft.trim()) { p.onAddEntry(draft); setDraft('') } }
 
   if (p.editing) {
     return (
@@ -73,7 +65,7 @@ export function MorningView(p: Props) {
     <>
       <div className="morning-hero" ref={p.refFor('m-steps')}>
         <img className="symbol" src="/symbol.png" alt="My abundance symbol: a glowing gold heart with a wave through it" />
-        <div className="label gold">{today}</div>
+        {!p.onDone && <div className="label gold">{today}</div>}
         <div className="morning-intention">{intention || 'Tap the pencil to write your morning intention.'}</div>
       </div>
 
@@ -120,33 +112,11 @@ export function MorningView(p: Props) {
         {actions.length ? <ul className="plainlist">{actions.map((t, i) => <li key={i}>{t}</li>)}</ul> : <div className="muted">Write your daily actions on the Abundance tab.</div>}
       </div>
 
-      <div className="card gold" ref={p.refFor('m-abundance')}>
-        <div className="row">
-          <div className="label gold">Abundance that came to us</div>
-          <div className="muted">{thisMonth} this month</div>
-        </div>
-        <div className="addrow">
-          <input className="input" value={draft} placeholder="Introductions, opportunities, free things…" enterKeyHint="done"
-            onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') addEntry() }} />
-          <button className="addbtn" disabled={!draft.trim()} onClick={addEntry}>Add</button>
-        </div>
-        {p.entries.length === 0 && <div className="muted">Nothing yet. It’s coming.</div>}
-        <div className="ablog">
-          {p.entries.slice(0, 60).map((e) => (
-            <div className="abrow" key={e.id}>
-              <span className="abdate">{new Date(e.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
-              <span className="abnote">{e.note}{e.pending ? ' · not synced' : ''}</span>
-              <button className="iconbtn" style={{ width: 32, height: 32, color: 'var(--dim)' }} aria-label="Delete"
-                onClick={() => { if (confirm('Delete this entry?')) p.onRemoveEntry(e.id) }}><CloseIcon size={14} /></button>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="card" ref={p.refFor('m-purpose')}>
-        <div className="label gold">My purpose</div>
-        <div className={`body serif ${body('purpose').trim() ? '' : 'empty'}`}>{body('purpose').trim() || 'Write your purpose on the Abundance tab.'}</div>
-      </div>
+      {p.onDone && (
+        <button className={`btn ${allDone ? 'primary' : 'outline'}`} onClick={p.onDone}>
+          {allDone ? 'Done. Go meditate' : 'Go meditate'} <ArrowIcon />
+        </button>
+      )}
     </>
   )
 }
